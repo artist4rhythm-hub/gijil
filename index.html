@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="빚으신 나">
 <meta property="og:title" content="빚으신 나 기질검사">
-<meta property="og:description" content="나는 어떤 그릇일까? 36문항 검사와 토기장이의 집">
+<meta property="og:description" content="나는 어떤 기질일까? 성경으로 읽는 네 가지 기질 검사">
 <meta property="og:image" content="https://artist4rhythm-hub.github.io/gijil/img/og_share.jpg">
 <title>빚으신 나 기질검사</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -75,6 +75,7 @@ ul.clean{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
 
 /* ---- 검사 ---- */
 .hero h1{font-size:clamp(30px,8vw,42px)}
+.tname{font-size:clamp(44px,13vw,64px)!important;letter-spacing:-.01em}.tsub{font-size:18px;margin-top:4px}.tsub b{font-weight:800}.vline{font-size:14px;opacity:.85;margin-top:2px}
 /* v16 — 검사 안내: 빈 자리를 없애 시작 버튼이 한 화면에 들어오게 */
 #v-intro .hero{height:auto;min-height:0;padding:24px 20px 26px;border-radius:16px;gap:10px}
 #v-intro .hero .verse{color:#D9C9B6;border-left-color:rgba(255,255,255,.28)}
@@ -512,7 +513,7 @@ details.work.dim p{color:var(--ink)}
   <div id="mapInsight" class="stack" style="gap:10px"></div>
   <div class="mlist" id="mList"></div>
   <label class="field" for="pasteBox">결과 문장 붙여넣기 (여러 명 한 번에)
-    <textarea id="pasteBox" placeholder="[빚으신 나] 김요한 · 담즙우울질 · 다혈18 담즙38 우울29 점액15"></textarea>
+    <textarea id="pasteBox" placeholder="[빚으신 나] 김요한 · 담즙-우울질 · 다혈18 담즙38 우울29 점액15"></textarea>
   </label>
   <div class="row"><button class="btn small" id="pasteBtn" type="button">지도에 추가</button></div>
   <div class="stack" style="gap:8px">
@@ -531,6 +532,7 @@ details.work.dim p{color:var(--ink)}
 <script>
 const K=["S","C","M","P"];
 const NAME={S:"다혈",C:"담즙",M:"우울",P:"점액"};
+const TNAME=code=>NAME[code[0]]+"-"+NAME[code[1]]+"질";   // v17 — 결과는 기질 이름을 먼저
 const COLOR={S:"var(--s)",C:"var(--c)",M:"var(--m)",P:"var(--p)"};
 const SOFT={S:"var(--s-soft)",C:"var(--c-soft)",M:"var(--m-soft)",P:"var(--p-soft)"};
 const ROOMNO={S:1,C:2,M:3,P:4};
@@ -561,7 +563,7 @@ function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeou
 const QZ=(()=>{
   const KS=["S","C","M","P"];
   const PL={1:"1부 · 나의 강점",2:"2부 · 나의 약점",3:"3부 · 이런 상황에서"};
-  const PH={1:"가장 가까운 하나를 고르세요. 맞는 게 없으면 넘어가도 됩니다.",2:"좋은 모습이 아니어도 괜찮습니다. 솔직할수록 정확합니다.",3:"실제로 내가 할 법한 반응을 고르세요. 겪어 보지 않은 상황이면 넘어가세요."};
+  const PH={1:"가장 가까운 하나를 고르세요. 맞는 게 없으면 넘어가도 됩니다.",2:"누구나 조금씩은 있어요. 그중 가장 자주 듣는 쪽을 고르세요.",3:"실제로 내가 할 법한 반응을 고르세요. 겪어 보지 않은 상황이면 넘어가세요."};
   const LL=["전혀 아니다","아닌 편","보통","그런 편","매우 그렇다"];
   function hash(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
   function order(id,keys){const a=[...keys];let s=hash(id);for(let j=a.length-1;j>0;j--){s=(Math.imul(s,1103515245)+12345)>>>0;const r=s%(j+1);[a[j],a[r]]=[a[r],a[j]]}return a}
@@ -636,7 +638,7 @@ const QZ=(()=>{
     $("#backBtn").style.visibility=st.i===0?"hidden":"visible";
   }
   function back(B,st,ui){if(st.i>0){st.i--;render(B,st,ui)}}
-  function stat(B,st,r){const m=byId(B),f={},l={},t={};for(const [id,v] of Object.entries(st.a)){const q=m[id];if(!q||!v)continue;if(q.k)l[id]=v;else if(q.a)t[id]=v;else f[id]=v}return {v:"13",fc:f,lik:l,tie:t,code:r.code}}
+  function stat(B,st,r){const m=byId(B),f={},l={},t={};for(const [id,v] of Object.entries(st.a)){const q=m[id];if(!q||!v)continue;if(q.k)l[id]=v;else if(q.a)t[id]=v;else f[id]=v}return {v:String(B.v||13),fc:f,lik:l,tie:t,code:r.code}}
   // 결과 화면용 선명도 카드
   function clarHTML(c,esc){
     if(!c)return "";const n=c.n,lab=n>=4?"또렷해요":n===3?"또렷한 편":n===2?"보통":"두 그릇이 비슷해요";
@@ -655,15 +657,17 @@ function finish(){
   if($("#statOk")&&$("#statOk").checked)GJready.then(G=>G.saveStat(QZ.stat(QB,qst,r))).catch(()=>{});
   store.set("bn_last",res);store.set("bn_qz",null);renderResult(res);show("result");
 }
-function resultLine(res){return `[빚으신 나] ${res.name||"이름없음"} · ${NAME[res.code[0]]}${NAME[res.code[1]]}질 · 다혈${res.pct.S} 담즙${res.pct.C} 우울${res.pct.M} 점액${res.pct.P}`}
+function resultLine(res){return `[빚으신 나] ${res.name||"이름없음"} · ${TNAME(res.code)} · 다혈${res.pct.S} 담즙${res.pct.C} 우울${res.pct.M} 점액${res.pct.P}`}
 function renderResult(res){
   const a=res.code[0],b=res.code[1],A=BOOK[a],B=BOOK[b],X=EXTRA[a],bl=BL[res.code],line=resultLine(res);
   $("#v-result").innerHTML=`
   <section class="band resband" style="background:${COLOR[a]}"><div class="wrap">
     ${pic("vessel_"+a.toLowerCase(),vaseSVG([HEX[a],HEX[a],HEX[b]]),"resvase",A.vessel)}
-    <p class="room-no">${res.name?esc(res.name)+" 님의 ":""}검사 결과 · 주 그릇 ${esc(A.vessel)}(${NAME[a]}) + 보조 그릇 ${esc(B.vessel)}(${NAME[b]})</p>
-    <h1>${bl.name}</h1>
-    <p class="nick">${esc(bl.tagline)}${bl.nickname?" · "+esc(bl.nickname):""}</p>
+    <p class="room-no">${res.name?esc(res.name)+" 님의 ":""}기질 검사 결과</p>
+    <h1 class="tname">${TNAME(res.code)}</h1>
+    <p class="tsub">주 기질 <b>${NAME[a]}질</b> + 보조 기질 <b>${NAME[b]}질</b></p>
+    <p class="nick">그릇 이름 · ${esc(bl.name)} — ${esc(bl.tagline)}</p>
+    <p class="vline">${esc(A.vessel)}(${NAME[a]}) 위에 ${esc(B.vessel)}(${NAME[b]})이 섞인 그릇</p>
     <p class="quote">${esc(bl.summary)}</p>
   </div></section>
   <div class="wrap view">
@@ -674,10 +678,10 @@ function renderResult(res){
       <p style="font-weight:700">셀에 결과 보내기</p>
       <p style="font-size:14.5px;color:var(--muted)">아래 문장을 복사해 셀 단톡방에 올려 주세요. 셀리더가 ‘우리 셀 지도’에 모아 봅니다.</p>
       <div class="copybox" id="copyText">${esc(line)}</div>
-      <div class="row"><button class="btn small" id="copyBtn" type="button">문장 복사</button><a class="btn small ghost" href="#blend-${res.code.toLowerCase()}">${bl.name} 자세히 보기</a></div>
+      <div class="row"><button class="btn small" id="copyBtn" type="button">문장 복사</button><a class="btn small ghost" href="#blend-${res.code.toLowerCase()}">${TNAME(res.code)} 자세히 보기</a></div>
     </div>
     <section class="wall" style="padding-top:14px">
-      <header><h2>${bl.name}의 강점과 약점</h2></header>
+      <header><h2>${TNAME(res.code)}의 강점과 약점</h2></header>
       <div class="salon">
         <div class="frame label-card" style="border-top:6px solid ${COLOR[a]}"><p style="font-weight:700;color:${COLOR[a]}">하나님이 주신 강점</p><ul class="clean">${bl.strengths.map(x=>`<li><b>${esc(x.title)}</b> — ${esc(x.desc)}</li>`).join("")}</ul></div>
         <div class="label-card" style="box-shadow:inset 0 0 0 1px var(--line)"><p style="font-weight:700;color:var(--muted)">다듬어질 부분</p><ul class="clean">${bl.weaknesses.map(x=>`<li><b>${esc(x.title)}</b> — ${esc(x.desc)}</li>`).join("")}</ul></div>
@@ -722,8 +726,8 @@ function renderBlends(){
       <a class="bframe frame" href="#blend-${code.toLowerCase()}" style="text-decoration:none">
         <span class="twotone"><i style="flex:6;background:${COLOR[code[0]]}"></i><i style="flex:4;background:${COLOR[code[1]]}"></i></span>
         <div class="in">
-          <p class="nk">${esc(b.tagline)}${b.nickname?" · "+esc(b.nickname):""}</p>
-          <h3>${b.name}</h3>
+          <p class="nk">${esc(b.name)} · ${esc(b.tagline)}</p>
+          <h3>${TNAME(code)}</h3>
           <p style="font-size:15px;color:var(--muted)">${esc(b.summary.split(/(?<=[.다요])\s/)[0])}</p>
           <p style="font-size:14px;font-weight:600">성경 인물 · ${esc(b.bible.name)} <span style="color:var(--muted);font-weight:400">자세히 보기 →</span></p>
         </div>
@@ -737,9 +741,9 @@ function renderBlendRoom(code){
   const prev=BLEND_ORDER[(i+11)%12],next=BLEND_ORDER[(i+1)%12];
   $("#v-blend").innerHTML=`
   <section class="band" style="background:${bandBg(code)}"><div class="wrap">
-    <p class="room-no">조합 ${String(i+1).padStart(2,"0")} / 12 · ${NAME[p]}${NAME[q]}질</p>
-    <h1 style="font-size:clamp(40px,12vw,60px)">${b.name}</h1>
-    <p class="nick">${esc(b.tagline)}${b.nickname?" · "+esc(b.nickname):""}</p>
+    <p class="room-no">조합 ${String(i+1).padStart(2,"0")} / 12 · 주 기질 ${NAME[p]}질 + 보조 기질 ${NAME[q]}질</p>
+    <h1 style="font-size:clamp(40px,12vw,60px)">${TNAME(code)}</h1>
+    <p class="nick">그릇 이름 · ${esc(b.name)} — ${esc(b.tagline)}</p>
   </div></section>
   <div class="wrap">
     <section class="wall">
@@ -776,9 +780,9 @@ function renderBlendRoom(code){
       ${plaques(BOOK[p].spirit.fruits,cp)}
     </section>
     <div class="roomnav">
-      <a class="btn ghost small" href="#blend-${prev.toLowerCase()}">← ${BL[prev].name}</a>
+      <a class="btn ghost small" href="#blend-${prev.toLowerCase()}">← ${TNAME(prev)}</a>
       <a class="btn ghost small" href="#blends">조합 목록</a>
-      <a class="btn ghost small" href="#blend-${next.toLowerCase()}">${BL[next].name} →</a>
+      <a class="btn ghost small" href="#blend-${next.toLowerCase()}">${TNAME(next)} →</a>
     </div>
     <div class="row" style="padding-top:12px;justify-content:center"><a class="btn ghost small" href="#room-${p.toLowerCase()}">${esc(BOOK[p].vessel)}</a><a class="btn ghost small" href="#room-${q.toLowerCase()}">${esc(BOOK[q].vessel)}</a></div>
     <p class="source">말씀: 개역한글</p>
@@ -895,7 +899,7 @@ function renderInsight(){
     ${missing.map(k=>`<p style="font-size:15px;color:var(--muted)">${miss[k]}</p>`).join("")}`;
 }
 function parseLines(text){
-  const re=/\]\s*(.+?)\s*·\s*(?:다혈|담즙|우울|점액){2}질\s*·\s*다혈\s*(\d+)\s*담즙\s*(\d+)\s*우울\s*(\d+)\s*점액\s*(\d+)/g;const out=[];let m;
+  const re=/\]\s*(.+?)\s*·\s*(?:다혈|담즙|우울|점액)-?(?:다혈|담즙|우울|점액)질\s*·\s*다혈\s*(\d+)\s*담즙\s*(\d+)\s*우울\s*(\d+)\s*점액\s*(\d+)/g;const out=[];let m;
   while((m=re.exec(text)))out.push({name:m[1].trim().slice(0,12),pct:{S:+m[2],C:+m[3],M:+m[4],P:+m[5]}});return out;
 }
 function addMembers(list){members=members.filter(m=>!m.ex);list.forEach(n=>{const i=members.findIndex(m=>m.name===n.name);if(i>=0)members[i]=n;else members.push(n)});saveMap();renderMap()}
@@ -1128,7 +1132,7 @@ function renderRoom(k){
     <section class="wall sect" id="r-treat"><header><h2>이렇게 대해 주세요</h2><p class="sub"></p></header>
       <ul class="treat">${EXTRA[k].treat.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></section>
     <section class="wall"><header><h2>${esc(t.vessel)}${ga(t.vessel)} 주 그릇인 조합</h2></header>
-      <div class="blend-mini">${blends.map(code=>`<a class="frame" href="#blend-${code.toLowerCase()}"><span class="twotone"><i style="flex:6;background:${COLOR[code[0]]}"></i><i style="flex:4;background:${COLOR[code[1]]}"></i></span><b>${BL[code].name}</b>${esc(BL[code].tagline)}</a>`).join("")}</div></section>
+      <div class="blend-mini">${blends.map(code=>`<a class="frame" href="#blend-${code.toLowerCase()}"><span class="twotone"><i style="flex:6;background:${COLOR[code[0]]}"></i><i style="flex:4;background:${COLOR[code[1]]}"></i></span><b>${TNAME(code)}</b>${esc(BL[code].name)} · ${esc(BL[code].tagline)}</a>`).join("")}</div></section>
     <div class="roomnav"><a class="btn ghost small" href="#room-${prev.toLowerCase()}">← ${esc(BOOK[prev].vessel)}</a><a class="btn ghost small" href="#types">네 그릇</a><a class="btn ghost small" href="#room-${next.toLowerCase()}">${esc(BOOK[next].vessel)} →</a></div>
     <p class="credit">${esc(CREDIT)}</p>
   </div>`;

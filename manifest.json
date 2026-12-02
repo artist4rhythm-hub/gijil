@@ -1,7 +1,7 @@
 {
   "name": "빚으신 나 기질검사",
   "short_name": "빚으신 나",
-  "description": "토기장이와 네 그릇 · 36문항 기질 검사",
+  "description": "토기장이와 네 그릇 · 네 가지 기질 검사",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
